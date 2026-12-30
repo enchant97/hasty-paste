@@ -6,8 +6,8 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {
-    "node": "^24.21",
-    "pnpm": "^12.18"
+    "node": "^24.22",
+    "pnpm": "^12.31"
   },
   "scripts": {
     "dev": "vite",
@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.20",
-    "vite": "^8.3.6"
+    "vite": "^8.4.6"
   },
-  "packageManager": "pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3"
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0"
 }
