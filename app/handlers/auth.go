@@ -193,7 +193,9 @@ func (h *AuthHandler) PostUserLoginPage(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	if isValid, err := h.service.CheckIfValidUser(form); err != nil {
+	user, err := h.service.GetUserByForm(form)
+
+	if err != nil {
 		if errors.Is(err, services.ErrNotFound) {
 			s := h.sessionProvider.GetSession(r)
 			s.AddFlash(middleware.CreateErrorFlash("username or password invalid"))
@@ -203,16 +205,10 @@ func (h *AuthHandler) PostUserLoginPage(w http.ResponseWriter, r *http.Request) 
 			InternalErrorResponse(w, err)
 		}
 		return
-	} else if !isValid {
-		s := h.sessionProvider.GetSession(r)
-		s.AddFlash(middleware.CreateErrorFlash("username or password invalid"))
-		s.Save(r, w) // TODO handle error
-		http.Redirect(w, r, "/login", http.StatusFound)
-		return
 	}
 
 	if token, err := core.CreateAuthenticationToken(
-		form.Username,
+		user.ID,
 		h.appConfig.TokenSecret,
 		time.Duration(int64(time.Second)*h.appConfig.TokenExpiry),
 	); err != nil {
@@ -326,7 +322,7 @@ func (h *AuthHandler) GetOIDCCallbackPage(w http.ResponseWriter, r *http.Request
 	}
 
 	if token, err := core.CreateAuthenticationToken(
-		user.Username,
+		user.ID,
 		h.appConfig.TokenSecret,
 		time.Duration(int64(time.Second)*h.appConfig.TokenExpiry),
 	); err != nil {

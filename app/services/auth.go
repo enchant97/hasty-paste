@@ -53,12 +53,15 @@ func (s *AuthService) CreateNewOIDCUser(username string, clientID string, userSu
 	return userID, wrapDbError(tx.Commit())
 }
 
-func (s *AuthService) CheckIfValidUser(form core.LoginUserForm) (bool, error) {
+func (s *AuthService) GetUserByForm(form core.LoginUserForm) (database.User, error) {
 	user, err := s.dao.Queries.GetUserByUsername(context.Background(), form.Username)
 	if err != nil {
-		return false, wrapDbError(err)
+		return database.User{}, wrapDbError(err)
 	}
-	return core.IsValidPassword(form.Password, user.PasswordHash), nil
+	if core.IsValidPassword(form.Password, user.PasswordHash) {
+		return user, nil
+	}
+	return database.User{}, ErrNotFound
 }
 
 func (s *AuthService) GetOIDCUser(oidcUser core.OIDCUser) (database.User, error) {

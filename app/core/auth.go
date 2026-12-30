@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -36,10 +37,10 @@ func IsValidPassword(plainPassword string, hashedPassword []byte) bool {
 	return true
 }
 
-func CreateAuthenticationToken(username string, secretKey []byte, durationUntilExpiry time.Duration) (AuthenticationToken, error) {
+func CreateAuthenticationToken(userID uuid.UUID, secretKey []byte, durationUntilExpiry time.Duration) (AuthenticationToken, error) {
 	expiresAt := time.Now().Add(durationUntilExpiry)
 	token := jwt.NewWithClaims(DefaultJwtSigningMethod, jwt.RegisteredClaims{
-		Subject:   username,
+		Subject:   userID.String(),
 		ExpiresAt: jwt.NewNumericDate(expiresAt),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
 		NotBefore: jwt.NewNumericDate(time.Now()),
@@ -51,8 +52,8 @@ func CreateAuthenticationToken(username string, secretKey []byte, durationUntilE
 	}, err
 }
 
-func ParseAuthenticationToken(token string, secretKey []byte) (string, error) {
-	if token, err := jwt.ParseWithClaims(token, &jwt.RegisteredClaims{}, func(t *jwt.Token) (interface{}, error) {
+func ParseAuthenticationToken(token string, secretKey []byte) (uuid.UUID, error) {
+	if token, err := jwt.ParseWithClaims(token, &jwt.RegisteredClaims{}, func(t *jwt.Token) (any, error) {
 		return secretKey, nil
 	},
 		jwt.WithValidMethods([]string{DefaultJwtSigningMethod.Alg()}),
@@ -60,12 +61,12 @@ func ParseAuthenticationToken(token string, secretKey []byte) (string, error) {
 		jwt.WithIssuedAt(),
 		jwt.WithLeeway(3*time.Minute),
 	); err != nil {
-		return "", err
+		return uuid.Nil, err
 	} else {
 		if claims, ok := token.Claims.(*jwt.RegisteredClaims); !ok {
-			return "", JWTClaimsNotValidError
+			return uuid.Nil, JWTClaimsNotValidError
 		} else {
-			return claims.Subject, nil
+			return uuid.Parse(claims.Subject)
 		}
 	}
 }

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/enchant97/hasty-paste/app/core"
+	"github.com/enchant97/hasty-paste/app/database"
 	"github.com/google/uuid"
 )
 
@@ -31,35 +32,52 @@ func (m AuthenticationProvider) New(secureMode bool, tokenSecret []byte, dao *co
 
 func (m *AuthenticationProvider) ProviderMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		currentUsername := AnonymousUsername
 		cookie, err := r.Cookie(CookieAuthTokenName)
-		if err == nil {
-			if username, err := core.ParseAuthenticationToken(cookie.Value, m.tokenSecret); err != nil {
+		var currentUser database.User
+
+		if err == nil { // possible authenticated user
+			if userID, err := core.ParseAuthenticationToken(cookie.Value, m.tokenSecret); err != nil {
 				// invalid authentication token
 				m.ClearCookieAuthToken(w)
 				http.Redirect(w, r, "/login", http.StatusSeeOther)
 				return
 			} else {
-				currentUsername = username
+				// TODO add in-memory caching to this query with ttl
+				if foundUser, err := m.dao.Queries.GetUserByID(context.Background(), userID); err != nil {
+					if errors.Is(err, sql.ErrNoRows) {
+						// unknown user
+						m.ClearCookieAuthToken(w)
+						http.Redirect(w, r, "/login", http.StatusSeeOther)
+
+					} else {
+						log.Println(err)
+						http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+					}
+					return
+				} else {
+					currentUser = foundUser
+				}
 			}
-		}
+		} else { // anonymous user
+			if foundUser, err := m.dao.Queries.GetUserByUsername(context.Background(), AnonymousUsername); err != nil {
+				if errors.Is(err, sql.ErrNoRows) {
+					// unknown user
+					m.ClearCookieAuthToken(w)
+					http.Redirect(w, r, "/login", http.StatusSeeOther)
 
-		if user, err := m.dao.Queries.GetUserByUsername(context.Background(), currentUsername); err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
-				// unknown user
-				m.ClearCookieAuthToken(w)
-				http.Redirect(w, r, "/login", http.StatusSeeOther)
-
+				} else {
+					log.Println(err)
+					http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+				}
+				return
 			} else {
-				log.Println(err)
-				http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+				currentUser = foundUser
 			}
-			return
-		} else {
-			ctx := context.WithValue(r.Context(), ContextCurrentUsernameKey, currentUsername)
-			ctx = context.WithValue(ctx, ContextCurrentUserIDKey, user.ID)
-			next.ServeHTTP(w, r.WithContext(ctx))
 		}
+
+		ctx := context.WithValue(r.Context(), ContextCurrentUsernameKey, currentUser.Username)
+		ctx = context.WithValue(ctx, ContextCurrentUserIDKey, currentUser.ID)
+		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
 
