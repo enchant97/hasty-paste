@@ -78,7 +78,10 @@ func (h *HomeHandler) GetPasteIDRedirect(w http.ResponseWriter, r *http.Request)
 		NotFoundErrorResponse(w, r)
 		return
 	}
-	if parts, err := h.service.GetPastePathPartsByPasteID(pasteID); err != nil {
+	if parts, err := h.service.GetPastePathPartsByPasteID(
+		h.authProvider.GetCurrentUserID(r),
+		pasteID,
+	); err != nil {
 		if errors.Is(err, services.ErrNotFound) {
 			NotFoundErrorResponse(w, r)
 		} else {
