@@ -1,5 +1,5 @@
 baseURL = "https://hastypaste.docs.enchantedcode.co.uk/"
-languageCode = "en"
+locale = "en"
 title = "Hasty Paste II"
 copyright = "Leo Spratt"
 
