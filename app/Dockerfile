@@ -1,6 +1,9 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-slim AS node-base
+ARG NODE_VERSION=24.24.0
+ARG GO_VERSION=1.27.5
+
+FROM node:${NODE_VERSION}-slim AS node-base
     ENV PNPM_HOME="/pnpm"
     ENV PATH="$PNPM_HOME:$PATH"
 
@@ -16,7 +19,7 @@ FROM node-base AS node-build
     RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
     RUN pnpm run build
 
-FROM golang:1.26-alpine AS go-build
+FROM golang:${GO_VERSION}-alpine AS go-build
     WORKDIR /opt/hasty-paste
 
     COPY . .

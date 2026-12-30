@@ -5,7 +5,7 @@ title: Environment Setup
 ## Requirements
 - [Run Tool](https://github.com/enchant97/run-tool)
 - App
-    - Go 1.26
+    - Go 1.27
     - Node v24 (with corepack)
 - Docs
     - Hugo
