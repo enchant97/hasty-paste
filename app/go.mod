@@ -1,6 +1,6 @@
 module github.com/enchant97/hasty-paste/app
 
-go 1.26.0
+go 1.27.4
 
 require (
 	github.com/a-h/templ v0.3.1118
@@ -31,7 +31,6 @@ require (
 	github.com/cli/browser v1.3.0 // indirect
 	github.com/cubicdaiya/gonp v1.0.4 // indirect
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
-	github.com/dlclark/regexp2 v1.12.0 // indirect
 	github.com/dlclark/regexp2/v2 v2.19.0 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/fatih/color v1.19.0 // indirect
