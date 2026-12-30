@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.2] - 2026-12-30
+### Fixed
+- GHSA-j2hf-6wpc-4wpq; Private/expired paste path disclosure via direct paste id link
+- GHSA-x9gj-h74v-m368; auth token uses username
+### Changed
+- Require Go V1.27
+- modernise documentation build action
+
 ## [2.5.1] - 2026-11-10
 ### Fixed
 - OIDC button misaligned when internal auth is disabled
