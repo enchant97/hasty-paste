@@ -5,7 +5,7 @@ env:
   GO_VERSION: 1.27.5
   HUGO_VERSION: 0.172.2
   TZ: Europe/London
-  SITE_PATH: ./site
+  SITE_PATH: ./docs
 
 on:
   push:
